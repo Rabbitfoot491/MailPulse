@@ -18,3 +18,7 @@ def calendar_lookup(email_id: str, received_at: datetime) -> CalendarAction:
                           description='Proposed conversation with Northstar Recruiting.')
 
 
+def flag_thread(thread_id: str) -> str:
+    return f'Flagged {thread_id} in mock inbox'
+
+
