@@ -69,3 +69,10 @@ class AgentTraceStep(BaseModel):
     at: datetime = Field(default_factory=utcnow)
 
 
+class GhostThread(BaseModel):
+    thread: SentThreadItem
+    age_hours: float
+    overdue: bool
+    draft: FollowUpDraft
+
+
