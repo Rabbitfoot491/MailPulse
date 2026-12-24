@@ -34,3 +34,8 @@ class TriageResult(BaseModel):
     summary: str
 
 
+class FollowUpDraft(BaseModel):
+    subject: str
+    body: str
+
+
