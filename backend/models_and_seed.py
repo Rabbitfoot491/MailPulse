@@ -57,3 +57,9 @@ class PendingApproval(BaseModel):
     status: Literal['pending', 'approved', 'dismissed'] = 'pending'
 
 
+class UserPreferences(BaseModel):
+    ghosting_hours: int = Field(default=48, ge=1, le=720)
+    vip_senders: list[str] = Field(default_factory=lambda: ['recruiting@northstar.example'])
+    mode: Literal['mock', 'live'] = 'mock'
+
+
