@@ -24,3 +24,7 @@ class TriageState(TypedDict, total=False):
     outcome: str
 
 
+def step(state: TriageState, node: str, detail: str) -> list[dict]:
+    return [*state.get('trace', []), AgentTraceStep(node=node, detail=detail).model_dump(mode='json')]
+
+
