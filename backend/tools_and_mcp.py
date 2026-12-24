@@ -22,3 +22,7 @@ def flag_thread(thread_id: str) -> str:
     return f'Flagged {thread_id} in mock inbox'
 
 
+def send_alert(message: str) -> str:
+    return f'Mock alert recorded: {message}'
+
+
