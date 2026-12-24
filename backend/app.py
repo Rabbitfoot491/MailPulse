@@ -98,3 +98,7 @@ def create_app() -> FastAPI:
                  'preview': llm.classify(e, service.preferences).model_dump(mode='json'),
                  'run': service.runs.get(e.id)} for e in service.emails.values()]
 
+    @app.post('/api/emails/{email_id}/triage')
+    def triage(email_id: str):
+        return service.triage(email_id)
+
