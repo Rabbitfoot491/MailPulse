@@ -87,3 +87,16 @@ function renderInbox(){
  ${list.length?list.map(e=>`<button class="email ${selected===e.id?'selected':''}" data-email="${esc(e.id)}"><div class="row"><div class="sender"><span class="avatar">${esc(initials(e.sender_name))}</span><b>${esc(e.sender_name)}</b></div><span class="time">${esc(new Date(e.received_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))}</span></div><div class="subject">${esc(e.subject)}</div><div class="snippet">${esc(e.body)}</div><div class="tags">${badges(e.preview)}</div></button>`).join(''):'<div class="empty">No matching messages.</div>'}</section>
  <section class="detail">${detailHtml()}</section></div>`;
 }
+function detailHtml(){
+ const e=emails.find(x=>x.id===selected);if(!e)return '<div class="empty">Select a message.</div>';
+ const r=e.run;
+ return `<div class="eyebrow">Message details</div><h2 class="subject-title">${esc(e.subject)}</h2>
+ <div class="row"><div class="sender"><span class="avatar">${esc(initials(e.sender_name))}</span><div><b>${esc(e.sender_name)}</b><div class="muted small">${esc(e.sender)}</div></div></div><span class="time">${esc(stamp(e.received_at))}</span></div>
+ <div class="message"><p class="body-text">${esc(e.body)}</p></div>
+ ${error?`<div class="error">${esc(error)}</div>`:''}
+ ${busy?'<div class="loading">Running agent…</div>':!r?'<button class="btn primary" data-run="1">Run triage</button>':''}
+ ${r?`<div class="tags">${badges(r.result)}</div><p class="muted" style="margin-top:8px">${esc(r.result.summary)}</p>
+ <div class="section"><div class="section-title">${icon('user')}<h3>Sender context</h3></div><div class="context">${r.context.sent_count} sent threads · ${r.context.replied_count} replies in local history</div></div>
+ <div class="section"><div class="section-title">${icon('list')}<h3>LangGraph trace</h3></div><div class="trace">${r.trace.map((s,i)=>`<div class="trace-step"><span class="trace-dot">${i+1}</span><div><b>${esc(s.node.replaceAll('_',' '))}</b><p>${esc(s.detail)}</p></div></div>`).join('')}</div></div>
+ ${r.approval?.status==='pending'?approvalHtml(r.approval):r.outcome?`<div class="context">${esc(r.outcome)} ${r.approval?.kind==='calendar'&&r.approval.status==='approved'?icsLink(r.approval.calendar.id):''}</div>`:''}` : ''}`;
+}
