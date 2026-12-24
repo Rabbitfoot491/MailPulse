@@ -95,3 +95,16 @@ def build_graph():
         return {'approval': approval.model_dump(mode='json'),
                 'trace': step(state, 'human_review', approval.status)}
 
+    def execute(state: TriageState):
+        approval = PendingApproval.model_validate(state['approval'])
+        if approval.status != 'approved':
+            return {'outcome': 'Dismissed without action.', 'trace': step(state, 'execute', 'No action taken.')}
+        if approval.kind == 'alert':
+            outcome = tools.send_alert(state['result']['summary'])
+            tools.flag_thread(EmailItem.model_validate(state['email']).thread_id)
+        elif approval.kind == 'draft':
+            outcome = 'Reply draft saved locally.'
+        else:
+            outcome = 'Calendar event ready to download.'
+        return {'outcome': outcome, 'trace': step(state, 'execute', outcome)}
+
