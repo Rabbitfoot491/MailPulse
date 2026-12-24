@@ -100,3 +100,4 @@ function detailHtml(){
  <div class="section"><div class="section-title">${icon('list')}<h3>LangGraph trace</h3></div><div class="trace">${r.trace.map((s,i)=>`<div class="trace-step"><span class="trace-dot">${i+1}</span><div><b>${esc(s.node.replaceAll('_',' '))}</b><p>${esc(s.detail)}</p></div></div>`).join('')}</div></div>
  ${r.approval?.status==='pending'?approvalHtml(r.approval):r.outcome?`<div class="context">${esc(r.outcome)} ${r.approval?.kind==='calendar'&&r.approval.status==='approved'?icsLink(r.approval.calendar.id):''}</div>`:''}` : ''}`;
 }
+function icsLink(id){return `<a class="btn" href="/api/calendar/${encodeURIComponent(id)}.ics" download>Download .ics</a>`}
