@@ -76,3 +76,22 @@ class GhostThread(BaseModel):
     draft: FollowUpDraft
 
 
+def seed_emails(now: datetime | None = None) -> list[EmailItem]:
+    now = now or utcnow()
+    rows = [
+        ('deadline', 'maya@atlas.example', 'Maya Chen', 'Deadline moved to tomorrow',
+         'Urgent: the client moved the launch review to tomorrow at 10:00 UTC. Please confirm today that the revised brief is ready.'),
+        ('interview', 'recruiting@northstar.example', 'Northstar Recruiting', 'Internship interview follow-up',
+         'Thanks for interviewing with us. Could you confirm your availability for a follow-up conversation next Tuesday at 14:00 UTC?'),
+        ('weekly', 'leo@atlas.example', 'Leo Martin', 'Weekly sync notes',
+         'Here are the routine notes from our weekly sync. The team shared progress and next steps. No action needed.'),
+        ('sale', 'offers@shop.example', 'Studio Supply', 'FLASH SALE: urgent savings today',
+         'Our promotional flash sale ends tonight. Shop discounted desk accessories while supplies last.'),
+        ('limits', 'dev@atlas.example', 'Dev Patel', 'Staging API limits alert',
+         'The staging API seems to be hitting limits again. Can someone check the request volume when they have a moment? Details are still unclear.'),
+    ]
+    return [EmailItem(id=i, sender=s, sender_name=n, subject=t, body=b,
+                      received_at=now - timedelta(minutes=12 + j * 23), thread_id=f'thread-{i}')
+            for j, (i, s, n, t, b) in enumerate(rows)]
+
+
