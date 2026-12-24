@@ -64,3 +64,7 @@ def build_graph():
         return {'result': result.model_dump(mode='json'),
                 'trace': step(state, 'classify', f'{result.intent} · {result.urgency} urgency')}
 
+    def route(state: TriageState):
+        return {'deadline': 'alert', 'interview': 'calendar',
+                'operational': 'draft'}.get(state['result']['intent'], 'finish')
+
