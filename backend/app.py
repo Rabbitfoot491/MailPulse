@@ -130,3 +130,16 @@ def create_app() -> FastAPI:
         return Response(calendar_ics(service.actions[action_id]), media_type='text/calendar',
                         headers={'Content-Disposition': f'attachment; filename="{action_id}.ics"'})
 
+    @app.get('/api/preferences')
+    def get_preferences():
+        return service.preferences
+
+    @app.put('/api/preferences')
+    def put_preferences(preferences: UserPreferences):
+        service.preferences = preferences
+        return preferences
+
+    return app
+
+
+app = create_app()
