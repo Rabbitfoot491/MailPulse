@@ -39,3 +39,11 @@ class FollowUpDraft(BaseModel):
     body: str
 
 
+class CalendarAction(BaseModel):
+    id: str
+    title: str
+    start: datetime
+    end: datetime
+    description: str = ''
+
+
