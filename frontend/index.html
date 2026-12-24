@@ -112,3 +112,10 @@ function renderApprovals(){
 function renderGhosts(){
  $('content').innerHTML=`<div class="cards wide">${error?`<div class="error">${esc(error)}</div>`:''}${ghosts.length?ghosts.map((g,i)=>`<div class="card"><div class="row"><div><h3>${esc(g.thread.subject)}</h3><p class="muted">${esc(g.thread.recipient_name)} · ${esc(g.thread.recipient)}</p></div><span class="pill high">${Math.floor(g.age_hours)}h overdue</span></div><label>Follow-up subject</label><input id="gs${i}" value="${esc(g.draft.subject)}"><label>Follow-up draft</label><textarea id="gb${i}">${esc(g.draft.body)}</textarea><div class="actions"><button class="btn" data-copy="${i}">Copy draft</button><span class="notice" id="copied${i}"></span></div></div>`).join(''):'<div class="card muted">No overdue threads at the current threshold.</div>'}</div>`;
 }
+async function selectEmail(id){
+ tab='inbox';selected=id;edit=false;error='';busy=false;render();
+ const e=emails.find(x=>x.id===id);if(!e||e.run)return;
+ busy=true;render();
+ try{const run=await post(`/emails/${encodeURIComponent(id)}/triage`);e.run=run;await refresh()}
+ catch(err){error=err.message}finally{busy=false;render()}
+}
