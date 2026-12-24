@@ -53,3 +53,15 @@ def calendar_ics(action: CalendarAction) -> str:
     return '\r\n'.join(lines) + '\r\n'
 
 
+class MCPAdapter:
+    """Integration seam for Gmail, Calendar and Telegram MCP servers."""
+
+    services = ('gmail', 'calendar', 'telegram')
+
+    def __init__(self, service: str):
+        if service not in self.services:
+            raise ValueError('Unknown MCP service')
+        self.service = service
+
+    def call(self, tool: str, **arguments):
+        raise NotImplementedError(f'{self.service} MCP is not connected: {tool}')
