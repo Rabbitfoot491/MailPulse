@@ -102,3 +102,11 @@ def create_app() -> FastAPI:
     def triage(email_id: str):
         return service.triage(email_id)
 
+    @app.get('/api/approvals')
+    def approvals():
+        return [service.runs[e]['approval'] for e, _ in service.approvals.values()]
+
+    @app.post('/api/approvals/{approval_id}/resolve')
+    def resolve(approval_id: str, resolution: Resolution):
+        return service.resolve(approval_id, resolution)
+
