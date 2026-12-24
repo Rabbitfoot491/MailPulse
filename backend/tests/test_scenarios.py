@@ -42,3 +42,18 @@ def test_ghosting_threshold(client):
     assert [g['thread']['id'] for g in client.get('/api/ghosting').json()] == ['proposal']
 
 
+def test_calendar_approval_and_ics(client):
+    run = client.post('/api/emails/interview/triage').json()
+    approval = run['approval']
+    action_id = approval['calendar']['id']
+    assert client.get(f'/api/calendar/{action_id}.ics').status_code == 404
+    resolved = client.post(f"/api/approvals/{approval['id']}/resolve", json={'decision': 'approve'})
+    assert resolved.status_code == 200
+    ics = client.get(f'/api/calendar/{action_id}.ics')
+    assert ics.status_code == 200
+    assert ics.headers['content-type'].startswith('text/calendar')
+    assert 'BEGIN:VCALENDAR\r\n' in ics.text
+    assert 'BEGIN:VEVENT' in ics.text and 'DTSTART:' in ics.text and 'DTEND:' in ics.text
+    assert client.get('/api/approvals').json() == []
+
+
