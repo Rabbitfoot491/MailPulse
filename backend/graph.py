@@ -28,3 +28,24 @@ def step(state: TriageState, node: str, detail: str) -> list[dict]:
     return [*state.get('trace', []), AgentTraceStep(node=node, detail=detail).model_dump(mode='json')]
 
 
+class MockLLM:
+    def classify(self, email: EmailItem, prefs: UserPreferences) -> TriageResult:
+        text = (email.subject + ' ' + email.body).lower()
+        if 'sale' in text or 'promotional' in text:
+            urgency, intent, summary = 'low', 'promotion', 'Promotional offer with no work action.'
+        elif 'interview' in text:
+            urgency, intent, summary = 'medium', 'interview', 'Confirm availability for a follow-up conversation.'
+        elif 'deadline' in text or 'urgent' in text:
+            urgency, intent, summary = 'high', 'deadline', 'Review the changed deadline and confirm readiness.'
+        elif 'limits' in text:
+            urgency, intent, summary = 'medium', 'operational', 'Request details about the staging limit alert.'
+        else:
+            urgency, intent, summary = 'low', 'informational', 'Routine information with no action requested.'
+        if email.sender.lower() in [s.lower() for s in prefs.vip_senders] and intent != 'promotion':
+            urgency = 'high'
+        return TriageResult(email_id=email.id, urgency=urgency, intent=intent, summary=summary)
+
+    def follow_up(self, name: str, subject: str) -> FollowUpDraft:
+        return tools.draft_reply(f'Re: {subject}', f'Hi {name},\n\nJust following up on {subject}. Please let me know when you have an update.\n\nThanks!')
+
+
