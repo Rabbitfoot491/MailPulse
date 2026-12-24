@@ -73,3 +73,13 @@ def test_hitl_edit_resume(client):
     assert client.get('/api/approvals').json() == []
 
 
+def test_dismiss_and_live_mode(client):
+    approval = client.post('/api/emails/deadline/triage').json()['approval']
+    resolved = client.post(f"/api/approvals/{approval['id']}/resolve",
+                           json={'decision': 'dismiss'}).json()
+    assert resolved['approval']['status'] == 'dismissed'
+    assert resolved['outcome'] == 'Dismissed without action.'
+    prefs = client.get('/api/preferences').json()
+    prefs['mode'] = 'live'
+    client.put('/api/preferences', json=prefs)
+    assert client.post('/api/emails/weekly/triage').status_code == 503
