@@ -32,3 +32,13 @@ def test_triage_scenarios(client, email_id, urgency, intent, kind):
         assert run['outcome'] == 'No action required.'
 
 
+def test_ghosting_threshold(client):
+    ghosts = client.get('/api/ghosting').json()
+    assert {g['thread']['id'] for g in ghosts} == {'proposal', 'portfolio'}
+    assert all(g['age_hours'] > 48 and g['draft']['body'] for g in ghosts)
+    prefs = client.get('/api/preferences').json()
+    prefs['ghosting_hours'] = 60
+    assert client.put('/api/preferences', json=prefs).status_code == 200
+    assert [g['thread']['id'] for g in client.get('/api/ghosting').json()] == ['proposal']
+
+
