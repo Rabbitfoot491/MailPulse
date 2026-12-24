@@ -63,3 +63,9 @@ class UserPreferences(BaseModel):
     mode: Literal['mock', 'live'] = 'mock'
 
 
+class AgentTraceStep(BaseModel):
+    node: str
+    detail: str
+    at: datetime = Field(default_factory=utcnow)
+
+
