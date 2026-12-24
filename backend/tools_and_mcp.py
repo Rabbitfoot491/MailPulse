@@ -9,3 +9,12 @@ def sender_history(sender: str, sent: list[SentThreadItem]) -> dict:
     return {'sent_count': len(matches), 'replied_count': sum(s.replied for s in matches)}
 
 
+def calendar_lookup(email_id: str, received_at: datetime) -> CalendarAction:
+    day = received_at.astimezone(timezone.utc)
+    days = (1 - day.weekday()) % 7 or 7
+    start = (day + timedelta(days=days)).replace(hour=14, minute=0, second=0, microsecond=0)
+    return CalendarAction(id=f'cal-{email_id}', title='Internship follow-up',
+                          start=start, end=start + timedelta(minutes=30),
+                          description='Proposed conversation with Northstar Recruiting.')
+
+
