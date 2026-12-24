@@ -71,3 +71,7 @@ async function refresh(){
  $('modeLabel').textContent=prefs.mode==='mock'?'Mock mode':'Live mode';
 }
 function failure(e){error=e.message||String(e);render()}
+async function init(){
+ try{await refresh();selected=emails[0]?.id??null;render();if(selected)await selectEmail(selected)}
+ catch(e){$('content').innerHTML=`<div class="error">${esc(e.message)} <button class="btn" onclick="init()">Retry</button></div>`}
+}
