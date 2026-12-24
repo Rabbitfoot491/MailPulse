@@ -82,3 +82,12 @@ class MailPulse:
             return result
 
 
+def create_app() -> FastAPI:
+    app = FastAPI(title='MailPulse AI')
+    service = MailPulse()
+    app.state.mailpulse = service
+
+    @app.get('/')
+    def home():
+        return FileResponse(ROOT / 'frontend' / 'index.html')
+
