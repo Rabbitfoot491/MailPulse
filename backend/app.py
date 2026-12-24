@@ -110,3 +110,16 @@ def create_app() -> FastAPI:
     def resolve(approval_id: str, resolution: Resolution):
         return service.resolve(approval_id, resolution)
 
+    @app.get('/api/ghosting')
+    def ghosting():
+        now = utcnow()
+        items = []
+        for thread in service.sent:
+            if thread.replied:
+                continue
+            hours = (now - thread.sent_at).total_seconds() / 3600
+            if hours >= service.preferences.ghosting_hours:
+                items.append(GhostThread(thread=thread, age_hours=round(hours, 1), overdue=True,
+                    draft=MockLLM().follow_up(thread.recipient_name, thread.subject)))
+        return items
+
