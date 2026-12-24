@@ -38,3 +38,18 @@ def pdf_to_ics(_pdf_bytes: bytes) -> str:
     raise NotImplementedError('pymupdf4llm integration is a stub in this prototype')
 
 
+def calendar_ics(action: CalendarAction) -> str:
+    def escape(value: str) -> str:
+        return value.replace('\\', '\\\\').replace('\n', '\\n').replace(';', '\\;').replace(',', '\\,')
+
+    def stamp(value: datetime) -> str:
+        return value.astimezone(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
+
+    lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//MailPulse AI//EN',
+             'BEGIN:VEVENT', f'UID:{action.id}@mailpulse.example',
+             f'DTSTAMP:{stamp(action.start)}', f'DTSTART:{stamp(action.start)}',
+             f'DTEND:{stamp(action.end)}', f'SUMMARY:{escape(action.title)}',
+             f'DESCRIPTION:{escape(action.description)}', 'END:VEVENT', 'END:VCALENDAR']
+    return '\r\n'.join(lines) + '\r\n'
+
+
