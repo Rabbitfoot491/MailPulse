@@ -109,3 +109,6 @@ function approvalHtml(a){
 function renderApprovals(){
  $('content').innerHTML=`<div class="cards wide">${error?`<div class="error">${esc(error)}</div>`:''}${approvals.length?approvals.map(a=>`<div class="card"><div class="row"><div><h3>${esc(a.title)}</h3><p class="muted">${esc(emails.find(e=>e.id===a.email_id)?.subject)}</p></div><button class="btn" data-email="${esc(a.email_id)}">Review</button></div></div>`).join(''):'<div class="card muted">No pending approvals. Open an inbox message to run triage.</div>'}</div>`;
 }
+function renderGhosts(){
+ $('content').innerHTML=`<div class="cards wide">${error?`<div class="error">${esc(error)}</div>`:''}${ghosts.length?ghosts.map((g,i)=>`<div class="card"><div class="row"><div><h3>${esc(g.thread.subject)}</h3><p class="muted">${esc(g.thread.recipient_name)} · ${esc(g.thread.recipient)}</p></div><span class="pill high">${Math.floor(g.age_hours)}h overdue</span></div><label>Follow-up subject</label><input id="gs${i}" value="${esc(g.draft.subject)}"><label>Follow-up draft</label><textarea id="gb${i}">${esc(g.draft.body)}</textarea><div class="actions"><button class="btn" data-copy="${i}">Copy draft</button><span class="notice" id="copied${i}"></span></div></div>`).join(''):'<div class="card muted">No overdue threads at the current threshold.</div>'}</div>`;
+}
