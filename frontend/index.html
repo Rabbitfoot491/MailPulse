@@ -139,3 +139,13 @@ document.addEventListener('click',async ev=>{
  if(d.resolve){b.disabled=true;await resolve(d.id,d.resolve);return}
  if(d.copy!==undefined){try{await navigator.clipboard.writeText($('gs'+d.copy).value+'\n\n'+$('gb'+d.copy).value);$('copied'+d.copy).textContent='Copied'}catch(e){$('copied'+d.copy).textContent='Copy unavailable; select the draft text.'}}
 });
+$('openPrefs').onclick=()=>{$('hours').value=prefs.ghosting_hours??48;$('vips').value=(prefs.vip_senders??[]).join(', ');$('mode').value=prefs.mode??'mock';$('prefsError').classList.add('hidden');$('prefsModal').classList.remove('hidden');$('hours').focus()};
+$('closePrefs').onclick=()=>$('prefsModal').classList.add('hidden');
+$('prefsForm').onsubmit=async ev=>{ev.preventDefault();try{
+ prefs=await api('/preferences',{method:'PUT',body:JSON.stringify({ghosting_hours:Number($('hours').value),vip_senders:$('vips').value.split(',').map(x=>x.trim()).filter(Boolean),mode:$('mode').value})});
+ await refresh();if(tab==='ghosting')ghosts=await api('/ghosting');$('prefsModal').classList.add('hidden');render();
+ }catch(e){$('prefsError').textContent=e.message;$('prefsError').classList.remove('hidden')}};
+init();
+</script>
+</body>
+</html>
