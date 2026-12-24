@@ -18,3 +18,12 @@ class EmailItem(BaseModel):
     thread_id: str
 
 
+class SentThreadItem(BaseModel):
+    id: str
+    recipient: str
+    recipient_name: str
+    subject: str
+    sent_at: datetime
+    replied: bool = False
+
+
