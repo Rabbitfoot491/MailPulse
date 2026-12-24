@@ -33,3 +33,15 @@ class MailPulse:
         self.actions: dict[str, CalendarAction] = {}
         self.lock = RLock()
 
+    def capture(self, email_id: str, state: dict):
+        clean = {k: v for k, v in state.items() if not k.startswith('__')}
+        self.runs[email_id] = clean
+        approval = clean.get('approval')
+        if approval:
+            if approval['status'] == 'pending':
+                self.approvals[approval['id']] = (email_id, self.thread_ids[email_id])
+            elif approval['kind'] == 'calendar' and approval['status'] == 'approved':
+                action = CalendarAction.model_validate(approval['calendar'])
+                self.actions[action.id] = action
+        return clean
+
