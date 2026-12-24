@@ -27,3 +27,10 @@ class SentThreadItem(BaseModel):
     replied: bool = False
 
 
+class TriageResult(BaseModel):
+    email_id: str
+    urgency: Literal['high', 'medium', 'low']
+    intent: str
+    summary: str
+
+
