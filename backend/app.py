@@ -45,3 +45,22 @@ class MailPulse:
                 self.actions[action.id] = action
         return clean
 
+    def triage(self, email_id: str):
+        with self.lock:
+            if email_id not in self.emails:
+                raise HTTPException(404, 'Email not found')
+            if self.preferences.mode == 'live':
+                raise HTTPException(503, 'Live integrations are not connected. Select mock mode in Preferences.')
+            if email_id in self.runs:
+                return self.runs[email_id]
+            if not hasattr(self, 'thread_ids'):
+                self.thread_ids = {}
+            self.thread_ids[email_id] = str(uuid4())
+            config = {'configurable': {'thread_id': self.thread_ids[email_id]}}
+            state = self.graph.invoke({
+                'email': self.emails[email_id].model_dump(mode='json'),
+                'sent': [s.model_dump(mode='json') for s in self.sent],
+                'preferences': self.preferences.model_dump(mode='json'), 'trace': [],
+            }, config)
+            return self.capture(email_id, state)
+
