@@ -22,3 +22,14 @@ class Resolution(BaseModel):
     draft: FollowUpDraft | None = None
 
 
+class MailPulse:
+    def __init__(self):
+        self.emails = {e.id: e for e in seed_emails()}
+        self.sent = seed_sent()
+        self.preferences = UserPreferences()
+        self.graph = build_graph()
+        self.runs: dict[str, dict] = {}
+        self.approvals: dict[str, tuple[str, str]] = {}
+        self.actions: dict[str, CalendarAction] = {}
+        self.lock = RLock()
+
