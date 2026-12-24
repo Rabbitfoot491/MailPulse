@@ -1,0 +1,20 @@
+from datetime import datetime, timedelta, timezone
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+class EmailItem(BaseModel):
+    id: str
+    sender: str
+    sender_name: str
+    subject: str
+    body: str
+    received_at: datetime
+    thread_id: str
+
+
