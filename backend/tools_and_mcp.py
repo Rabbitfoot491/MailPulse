@@ -26,3 +26,7 @@ def send_alert(message: str) -> str:
     return f'Mock alert recorded: {message}'
 
 
+def draft_reply(subject: str, body: str) -> FollowUpDraft:
+    return FollowUpDraft(subject=subject, body=body)
+
+
