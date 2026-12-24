@@ -75,3 +75,9 @@ async function init(){
  try{await refresh();selected=emails[0]?.id??null;render();if(selected)await selectEmail(selected)}
  catch(e){$('content').innerHTML=`<div class="error">${esc(e.message)} <button class="btn" onclick="init()">Retry</button></div>`}
 }
+function render(){
+ document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+ const titles={inbox:['Inbox triage','Prioritize messages and review agent actions.'],approvals:['Approvals','Review proposed actions before they run.'],ghosting:['Ghosting Tracker',`Unanswered sent threads after ${prefs.ghosting_hours??48} hours.`]};
+ $('pageTitle').textContent=titles[tab][0];$('pageSubtitle').textContent=titles[tab][1];
+ if(tab==='inbox') renderInbox(); else if(tab==='approvals')renderApprovals();else renderGhosts();
+}
