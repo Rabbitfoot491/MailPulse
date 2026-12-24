@@ -58,3 +58,9 @@ def build_graph():
         data = tools.sender_history(email.sender, sent)
         return {'context': data, 'trace': step(state, 'sender_history', 'Loaded local sender history.')}
 
+    def classify(state: TriageState):
+        result = llm.classify(EmailItem.model_validate(state['email']),
+                              UserPreferences.model_validate(state['preferences']))
+        return {'result': result.model_dump(mode='json'),
+                'trace': step(state, 'classify', f'{result.intent} · {result.urgency} urgency')}
+
