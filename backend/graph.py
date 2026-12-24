@@ -83,3 +83,15 @@ def build_graph():
         return {'approval': approval.model_dump(mode='json'),
                 'trace': step(state, 'propose', f'Prepared {kind} for human review.')}
 
+    def review(state: TriageState):
+        decision = interrupt(state['approval'])
+        approval = PendingApproval.model_validate(state['approval'])
+        if decision['decision'] == 'dismiss':
+            approval.status = 'dismissed'
+        else:
+            approval.status = 'approved'
+            if decision.get('draft') and approval.kind == 'draft':
+                approval.draft = FollowUpDraft.model_validate(decision['draft'])
+        return {'approval': approval.model_dump(mode='json'),
+                'trace': step(state, 'human_review', approval.status)}
+
