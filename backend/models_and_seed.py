@@ -95,3 +95,14 @@ def seed_emails(now: datetime | None = None) -> list[EmailItem]:
             for j, (i, s, n, t, b) in enumerate(rows)]
 
 
+def seed_sent(now: datetime | None = None) -> list[SentThreadItem]:
+    now = now or utcnow()
+    rows = [
+        ('proposal', 'sam@atlas.example', 'Sam Rivera', 'Project proposal', 72, False),
+        ('portfolio', 'jules@northstar.example', 'Jules Park', 'Portfolio review', 49, False),
+        ('notes', 'leo@atlas.example', 'Leo Martin', 'Meeting notes', 24, False),
+        ('receipt', 'maya@atlas.example', 'Maya Chen', 'Brief received', 96, True),
+    ]
+    return [SentThreadItem(id=i, recipient=e, recipient_name=n, subject=s,
+                           sent_at=now - timedelta(hours=h), replied=r)
+            for i, e, n, s, h, r in rows]
