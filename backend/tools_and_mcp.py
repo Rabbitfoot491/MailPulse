@@ -30,3 +30,7 @@ def draft_reply(subject: str, body: str) -> FollowUpDraft:
     return FollowUpDraft(subject=subject, body=body)
 
 
+def user_preferences(preferences: UserPreferences) -> UserPreferences:
+    return preferences.model_copy(deep=True)
+
+
