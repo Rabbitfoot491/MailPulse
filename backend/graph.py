@@ -49,3 +49,12 @@ class MockLLM:
         return tools.draft_reply(f'Re: {subject}', f'Hi {name},\n\nJust following up on {subject}. Please let me know when you have an update.\n\nThanks!')
 
 
+def build_graph():
+    llm = MockLLM()
+
+    def context(state: TriageState):
+        email = EmailItem.model_validate(state['email'])
+        sent = [SentThreadItem.model_validate(s) for s in state['sent']]
+        data = tools.sender_history(email.sender, sent)
+        return {'context': data, 'trace': step(state, 'sender_history', 'Loaded local sender history.')}
+
