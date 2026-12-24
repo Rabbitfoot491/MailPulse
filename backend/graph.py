@@ -111,3 +111,16 @@ def build_graph():
     def finish(state: TriageState):
         return {'outcome': 'No action required.', 'trace': step(state, 'finish', 'No approval needed.')}
 
+    graph = StateGraph(TriageState)
+    for name, fn in [('context', context), ('classify', classify), ('propose', propose),
+                     ('review', review), ('execute', execute), ('finish', finish)]:
+        graph.add_node(name, fn)
+    graph.add_edge(START, 'context')
+    graph.add_edge('context', 'classify')
+    graph.add_conditional_edges('classify', route, {'alert': 'propose', 'calendar': 'propose',
+                                                   'draft': 'propose', 'finish': 'finish'})
+    graph.add_edge('propose', 'review')
+    graph.add_edge('review', 'execute')
+    graph.add_edge('execute', END)
+    graph.add_edge('finish', END)
+    return graph.compile(checkpointer=InMemorySaver())
