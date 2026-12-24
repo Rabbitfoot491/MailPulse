@@ -65,3 +65,9 @@ const post=(path,body)=>api(path,{method:'POST',...(body?{body:JSON.stringify(bo
 function stamp(s){return new Date(s).toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}
 function initials(s){return s.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase()}
 function badges(r){return `<span class="pill ${esc(r.urgency)}">${esc(r.urgency)} urgency</span><span class="pill intent">${esc(r.intent)}</span>`}
+async function refresh(){
+ [emails,approvals,prefs]=await Promise.all([api('/emails'),api('/approvals'),api('/preferences')]);
+ $('inboxCount').textContent=emails.length;$('approvalCount').textContent=approvals.length;
+ $('modeLabel').textContent=prefs.mode==='mock'?'Mock mode':'Live mode';
+}
+function failure(e){error=e.message||String(e);render()}
