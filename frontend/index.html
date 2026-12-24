@@ -129,3 +129,13 @@ async function switchTab(next){
  try{if(next==='ghosting'){ $('content').innerHTML='<div class="loading">Loading sent threads…</div>';ghosts=await api('/ghosting')}else await refresh();render()}
  catch(e){failure(e)}
 }
+document.addEventListener('click',async ev=>{
+ const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.tab) return switchTab(d.tab);
+ if(d.filter){filter=d.filter;render();return}
+ if(d.email)return selectEmail(d.email);
+ if(d.run)return selectEmail(selected);
+ if(d.edit){edit=!edit;render();return}
+ if(d.resolve){b.disabled=true;await resolve(d.id,d.resolve);return}
+ if(d.copy!==undefined){try{await navigator.clipboard.writeText($('gs'+d.copy).value+'\n\n'+$('gb'+d.copy).value);$('copied'+d.copy).textContent='Copied'}catch(e){$('copied'+d.copy).textContent='Copy unavailable; select the draft text.'}}
+});
