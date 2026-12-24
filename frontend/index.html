@@ -119,3 +119,8 @@ async function selectEmail(id){
  try{const run=await post(`/emails/${encodeURIComponent(id)}/triage`);e.run=run;await refresh()}
  catch(err){error=err.message}finally{busy=false;render()}
 }
+async function resolve(id,decision){
+ let draft=null;if(edit&&decision==='approve'&&$('draftSubject'))draft={subject:$('draftSubject').value,body:$('draftBody').value};
+ try{await post(`/approvals/${encodeURIComponent(id)}/resolve`,{decision,draft});edit=false;error='';await refresh();render()}
+ catch(e){failure(e)}
+}
