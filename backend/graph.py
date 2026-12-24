@@ -108,3 +108,6 @@ def build_graph():
             outcome = 'Calendar event ready to download.'
         return {'outcome': outcome, 'trace': step(state, 'execute', outcome)}
 
+    def finish(state: TriageState):
+        return {'outcome': 'No action required.', 'trace': step(state, 'finish', 'No approval needed.')}
+
