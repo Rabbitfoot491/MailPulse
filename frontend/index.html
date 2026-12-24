@@ -106,3 +106,6 @@ function approvalHtml(a){
  ${a.draft?(edit?`<label>Subject</label><input id="draftSubject" value="${esc(a.draft.subject)}"><label>Reply</label><textarea id="draftBody">${esc(a.draft.body)}</textarea>`:`<p><b>${esc(a.draft.subject)}</b></p><p class="body-text">${esc(a.draft.body)}</p>`):a.calendar?`<p>${esc(a.calendar.title)} · ${esc(stamp(a.calendar.start))} UTC</p>`:'<p>Approve a mock alert and flag this thread.</p>'}
  <div class="actions"><button class="btn primary" data-resolve="approve" data-id="${esc(a.id)}">Approve</button>${a.draft?`<button class="btn" data-edit="1">${edit?'Cancel edit':'Edit draft'}</button>`:''}<button class="btn" data-resolve="dismiss" data-id="${esc(a.id)}">Dismiss</button></div></div>`;
 }
+function renderApprovals(){
+ $('content').innerHTML=`<div class="cards wide">${error?`<div class="error">${esc(error)}</div>`:''}${approvals.length?approvals.map(a=>`<div class="card"><div class="row"><div><h3>${esc(a.title)}</h3><p class="muted">${esc(emails.find(e=>e.id===a.email_id)?.subject)}</p></div><button class="btn" data-email="${esc(a.email_id)}">Review</button></div></div>`).join(''):'<div class="card muted">No pending approvals. Open an inbox message to run triage.</div>'}</div>`;
+}
