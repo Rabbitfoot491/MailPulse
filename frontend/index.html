@@ -43,3 +43,11 @@ main{min-width:0;padding:30px 34px 36px}.top{display:flex;align-items:flex-start
   <div id="content"><div class="loading">Loading workspace…</div></div>
 </main>
 </div>
+<div id="prefsModal" class="modal-back hidden" role="dialog" aria-modal="true" aria-labelledby="prefsTitle">
+  <form class="modal" id="prefsForm"><div class="row"><h2 id="prefsTitle">Preferences</h2><button type="button" class="btn" id="closePrefs">Close</button></div>
+  <label for="hours">Ghosting threshold (hours)</label><input id="hours" type="number" min="1" max="720" required>
+  <label for="vips">VIP senders (comma-separated emails)</label><textarea id="vips" style="min-height:65px"></textarea>
+  <label for="mode">Client mode</label><select id="mode"><option value="mock">Mock · local deterministic client</option><option value="live">Live · integration required</option></select>
+  <p class="muted small" style="margin-top:8px">Live mode requires an integration. Triage is unavailable until connected.</p>
+  <div id="prefsError" class="error hidden"></div><div class="actions"><button class="btn primary" type="submit">Save preferences</button></div></form>
+</div>
