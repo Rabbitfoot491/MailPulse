@@ -123,3 +123,10 @@ def create_app() -> FastAPI:
                     draft=MockLLM().follow_up(thread.recipient_name, thread.subject)))
         return items
 
+    @app.get('/api/calendar/{action_id}.ics')
+    def calendar(action_id: str):
+        if action_id not in service.actions:
+            raise HTTPException(404, 'Approved calendar action not found')
+        return Response(calendar_ics(service.actions[action_id]), media_type='text/calendar',
+                        headers={'Content-Disposition': f'attachment; filename="{action_id}.ics"'})
+
