@@ -91,3 +91,10 @@ def create_app() -> FastAPI:
     def home():
         return FileResponse(ROOT / 'frontend' / 'index.html')
 
+    @app.get('/api/emails')
+    def emails():
+        llm = MockLLM()
+        return [{**e.model_dump(mode='json'),
+                 'preview': llm.classify(e, service.preferences).model_dump(mode='json'),
+                 'run': service.runs.get(e.id)} for e in service.emails.values()]
+
