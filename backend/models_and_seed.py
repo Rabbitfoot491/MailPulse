@@ -47,3 +47,13 @@ class CalendarAction(BaseModel):
     description: str = ''
 
 
+class PendingApproval(BaseModel):
+    id: str
+    email_id: str
+    kind: Literal['alert', 'draft', 'calendar']
+    title: str
+    draft: FollowUpDraft | None = None
+    calendar: CalendarAction | None = None
+    status: Literal['pending', 'approved', 'dismissed'] = 'pending'
+
+
