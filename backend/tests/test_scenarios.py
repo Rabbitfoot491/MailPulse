@@ -57,3 +57,19 @@ def test_calendar_approval_and_ics(client):
     assert client.get('/api/approvals').json() == []
 
 
+def test_hitl_edit_resume(client):
+    run = client.post('/api/emails/limits/triage').json()
+    approval = run['approval']
+    assert client.get('/api/approvals').json()[0]['id'] == approval['id']
+    assert client.post('/api/emails/limits/triage').json()['approval']['id'] == approval['id']
+    draft = {'subject': 'Re: limits', 'body': 'Please share the observed volume.'}
+    response = client.post(f"/api/approvals/{approval['id']}/resolve",
+                           json={'decision': 'approve', 'draft': draft})
+    assert response.status_code == 200
+    resolved = response.json()
+    assert resolved['approval']['draft'] == draft
+    assert resolved['approval']['status'] == 'approved'
+    assert [s['node'] for s in resolved['trace']][-2:] == ['human_review', 'execute']
+    assert client.get('/api/approvals').json() == []
+
+
