@@ -124,3 +124,8 @@ async function resolve(id,decision){
  try{await post(`/approvals/${encodeURIComponent(id)}/resolve`,{decision,draft});edit=false;error='';await refresh();render()}
  catch(e){failure(e)}
 }
+async function switchTab(next){
+ tab=next;error='';edit=false;render();
+ try{if(next==='ghosting'){ $('content').innerHTML='<div class="loading">Loading sent threads…</div>';ghosts=await api('/ghosting')}else await refresh();render()}
+ catch(e){failure(e)}
+}
