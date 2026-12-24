@@ -81,3 +81,9 @@ function render(){
  $('pageTitle').textContent=titles[tab][0];$('pageSubtitle').textContent=titles[tab][1];
  if(tab==='inbox') renderInbox(); else if(tab==='approvals')renderApprovals();else renderGhosts();
 }
+function renderInbox(){
+ const list=emails.filter(e=>filter==='all'||(filter==='high'&&e.preview.urgency==='high')||(filter==='action'&&['deadline','interview','operational'].includes(e.preview.intent)));
+ $('content').innerHTML=`<div class="workspace"><section class="inbox"><div class="inbox-head"><div class="row"><h3>Inbox</h3><span class="count">${list.length}</span></div><div class="filters">${[['all','All'],['high','High urgency'],['action','Actionable']].map(([k,v])=>`<button class="filter ${filter===k?'active':''}" data-filter="${k}">${v}</button>`).join('')}</div></div>
+ ${list.length?list.map(e=>`<button class="email ${selected===e.id?'selected':''}" data-email="${esc(e.id)}"><div class="row"><div class="sender"><span class="avatar">${esc(initials(e.sender_name))}</span><b>${esc(e.sender_name)}</b></div><span class="time">${esc(new Date(e.received_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))}</span></div><div class="subject">${esc(e.subject)}</div><div class="snippet">${esc(e.body)}</div><div class="tags">${badges(e.preview)}</div></button>`).join(''):'<div class="empty">No matching messages.</div>'}</section>
+ <section class="detail">${detailHtml()}</section></div>`;
+}
