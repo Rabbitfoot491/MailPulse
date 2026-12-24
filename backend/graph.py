@@ -68,3 +68,18 @@ def build_graph():
         return {'deadline': 'alert', 'interview': 'calendar',
                 'operational': 'draft'}.get(state['result']['intent'], 'finish')
 
+    def propose(state: TriageState):
+        email = EmailItem.model_validate(state['email'])
+        intent = state['result']['intent']
+        kind = {'deadline': 'alert', 'interview': 'calendar', 'operational': 'draft'}[intent]
+        approval = PendingApproval(id=str(uuid4()), email_id=email.id, kind=kind,
+                                   title={'alert': 'Send deadline alert', 'calendar': 'Add interview to calendar',
+                                          'draft': 'Draft a clarification reply'}[kind])
+        if kind == 'calendar':
+            approval.calendar = tools.calendar_lookup(email.id, email.received_at)
+        if kind == 'draft':
+            approval.draft = tools.draft_reply(f'Re: {email.subject}',
+                f'Hi {email.sender_name},\n\nCould you share the affected endpoint, timing, and observed request volume?\n\nThanks!')
+        return {'approval': approval.model_dump(mode='json'),
+                'trace': step(state, 'propose', f'Prepared {kind} for human review.')}
+
