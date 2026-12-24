@@ -64,3 +64,21 @@ class MailPulse:
             }, config)
             return self.capture(email_id, state)
 
+    def resolve(self, approval_id: str, resolution: Resolution):
+        with self.lock:
+            if resolution.decision not in ('approve', 'dismiss'):
+                raise HTTPException(422, 'Decision must be approve or dismiss')
+            if approval_id not in self.approvals:
+                raise HTTPException(404, 'Pending approval not found')
+            email_id, thread_id = self.approvals[approval_id]
+            approval = self.runs[email_id]['approval']
+            if resolution.draft and approval['kind'] != 'draft':
+                raise HTTPException(422, 'Only reply drafts can be edited')
+            payload = resolution.model_dump(mode='json')
+            state = self.graph.invoke(Command(resume=payload),
+                                      {'configurable': {'thread_id': thread_id}})
+            result = self.capture(email_id, state)
+            del self.approvals[approval_id]
+            return result
+
+
