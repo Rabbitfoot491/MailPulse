@@ -34,3 +34,7 @@ def user_preferences(preferences: UserPreferences) -> UserPreferences:
     return preferences.model_copy(deep=True)
 
 
+def pdf_to_ics(_pdf_bytes: bytes) -> str:
+    raise NotImplementedError('pymupdf4llm integration is a stub in this prototype')
+
+
